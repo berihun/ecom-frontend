@@ -1,10 +1,14 @@
 import { FaExclamationTriangle } from "react-icons/fa";
-import ProductCard from "./ProductCard";
+import ProductCard from "../../components/shared/ProductCard";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect } from "react";
-import { fetchProducts } from "../store/actions";
+import { fetchCategories, fetchProducts } from "../../store/actions";
 import Filter from "./Filter";
-// import { fetchProducts } from "../store/actions/index";
+import useProductFilter from "../../hooks/useProductFilter";
+import Loader from "../../components/shared/Loader";
+import Paginations from "../../components/shared/Paginations";
+
+// http://localhost:5000/keyword=television&sortby=desc
 
 // 1. make sure url is updated with filter values
 // 2. use their filter values for getting data from backend
@@ -12,18 +16,21 @@ import Filter from "./Filter";
 const Products = () => {
   const { isLoading, errorMessage } = useSelector((state) => state.errors);
 
-  const { products } = useSelector((state) => state.products);
+  const { products, categories, pagination } = useSelector(
+    (state) => state.products,
+  );
   const dispatch = useDispatch(fetchProducts);
 
-  useEffect(() => {
-    dispatch(fetchProducts());
-  }, [dispatch]);
+  useProductFilter();
 
+  useEffect(() => {
+    dispatch(fetchCategories());
+  }, [dispatch]);
   return (
     <div className="lg:px-14 sm:px-8 px-4 py-14 2xl:w-[90%] 2xl:mx-auto">
-      <Filter />
+      <Filter categories={categories ? categories : []} />
       {isLoading ? (
-        <p>It is loading ...</p>
+        <Loader text={"Products Loading "} />
       ) : errorMessage ? (
         <div className="flex justify-center items-center h-50">
           <FaExclamationTriangle className="text-slate-800 text-3xl mr-2 " />
@@ -37,6 +44,12 @@ const Products = () => {
             {products &&
               products.map((item, i) => <ProductCard key={i} {...item} />)}
           </div>
+          <div className="flex justify-center pt-10">
+            <Paginations
+              numberOfPage={pagination?.totalPages}
+              totalProducts={pagination?.totalElements}
+            />
+          </div>
         </div>
       )}
     </div>
@@ -44,4 +57,3 @@ const Products = () => {
 };
 
 export default Products;
-210860;
